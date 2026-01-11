@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>File Management Assessment - Mr. Katongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: #0891b2; color: white; padding: 12px 0; position: fixed; top: 0; left:0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 15s linear infinite; font-weight: 800; text-transform: uppercase; }
+        .selected { border-color: #0891b2 !important; background-color: #ecfeff !important; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; border-radius: 0 !important; }
+            .scrolling-container { display: none !important; }
+        }
+    </style>
+</head>
+<body class="p-4 pt-24 min-h-screen flex flex-col items-center">
+    <div class="scrolling-container no-print"><div class="scrolling-text">Prepared By Mr. Katongo • File Management • Specific Outcomes Assessment • Mr. Katongo</div></div>
+    
+    <div class="max-w-3xl w-full">
+        <div id="reg-box" class="bg-white p-10 rounded-[40px] shadow-2xl border border-cyan-50 no-print">
+            <h2 class="text-2xl font-black text-cyan-900 mb-6 uppercase">Pupil's Registration</h2>
+            <p class="text-xs font-bold text-slate-400 mb-4 uppercase tracking-widest">Enter your details to start the File Management Quiz</p>
+            <input type="text" id="sName" placeholder="Enter Full Name (Required)" class="w-full p-4 mb-4 border rounded-2xl outline-none focus:ring-4 focus:ring-cyan-100 transition">
+            <input type="text" id="sId" placeholder="Enter Pupil's ID (Optional)" class="w-full p-4 mb-6 border rounded-2xl outline-none focus:ring-4 focus:ring-cyan-100 transition">
+            <button onclick="start()" id="startB" disabled class="w-full bg-cyan-600 text-white py-5 rounded-2xl font-black opacity-30 shadow-lg uppercase tracking-widest">Begin Quiz</button>
+        </div>
+
+        <div id="quiz-box" class="hidden bg-white p-10 rounded-[40px] shadow-2xl border border-cyan-50 no-print">
+            <div class="flex justify-between items-center mb-8 border-b pb-4">
+                <div class="bg-cyan-50 px-4 py-2 rounded-full border border-cyan-100"><span id="timer" class="font-black text-cyan-700">00:00</span></div>
+                <span id="prog" class="text-xs font-black text-slate-400 uppercase tracking-widest"></span>
+            </div>
+            <h2 id="qText" class="text-2xl font-bold text-slate-800 mb-10 leading-tight"></h2>
+            <div id="opts" class="space-y-4"></div>
+            <div class="flex justify-end mt-10">
+                <button id="nextB" disabled class="bg-cyan-600 text-white px-12 py-4 rounded-2xl font-black shadow-lg disabled:opacity-20 uppercase tracking-widest">Next Question</button>
+            </div>
+        </div>
+
+        <div id="res-box" class="hidden space-y-8">
+            <div class="bg-white p-10 rounded-[40px] shadow-2xl border-b-[12px] border-cyan-600 print-card">
+                <h2 class="text-3xl font-black text-slate-800 text-center uppercase mb-1 tracking-tight">Official ICT Report</h2>
+                <p class="text-center font-black text-cyan-600 uppercase tracking-[0.2em] text-[10px] mb-8">TOPIC: FILE MANAGEMENT</p>
+                <p class="text-center font-black text-cyan-600 uppercase tracking-[0.2em] text-[10px] mb-8">Approved by Mr. Katongo</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-8 bg-slate-50 p-6 rounded-3xl border border-cyan-50">
+                    <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pupil's Name:</p><p id="rn" class="font-black text-slate-800 text-lg"></p></div>
+                    <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pupil's ID Number:</p><p id="ri" class="font-black text-slate-800 text-lg"></p></div>
+                    <div class="mt-2"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Number of Attempt(s)</p><p id="ra" class="font-black text-cyan-600"></p></div>
+                    <div class="mt-2"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Time Elapsed:</p><p id="rt" class="font-black text-slate-800"></p></div>
+                </div>
+                <div class="text-center py-4">
+                    <p class="text-7xl font-black text-cyan-600 mb-2"><span id="pct"></span>%</p>
+                    <p class="text-xl font-bold text-slate-700 uppercase">Total Marks: <span id="raw"></span></p>
+                    <p id="grade" class="mt-6 inline-block px-8 py-2 rounded-full font-black text-sm uppercase tracking-widest"></p>
+                </div>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10 no-print">
+                    <button onclick="window.print()" class="bg-cyan-600 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl">Print Report / PDF</button>
+                    <button onclick="restart()" class="bg-slate-800 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl">Retake Quiz</button>
+                </div>
+            </div>
+            <div class="bg-white p-10 rounded-[40px] shadow-xl border border-cyan-50 print-card">
+                <h3 class="text-xl font-black text-slate-800 mb-8 border-b pb-4">Performance Review</h3>
+                <div id="revList" class="space-y-6"></div>
+                <div class="mt-12 pt-8 border-t text-center">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">ICT • Prepared by Mr. Katongo </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            {
+                question: "Which of the following is considered a good file naming convention?",
+                correctText: "Using descriptive names with dates (e.g., Math_Homework_2023.pdf)",
+                rationale: "Descriptive names help you identify the content of the file without opening it, and dates help with version control.",
+                answerOptions: [
+                    {text: "Using descriptive names with dates (e.g., Math_Homework_2023.pdf)", isCorrect: true},
+                    {text: "Naming every file 'document1', 'document2'", isCorrect: false},
+                    {text: "Using special characters like * / ? in names", isCorrect: false},
+                    {text: "Keeping the name as short as possible like 'a.docx'", isCorrect: false}
+                ]
+            },
+            {
+                question: "What is the primary purpose of creating folders?",
+                correctText: "To organize and group related files together",
+                rationale: "Folders act like digital drawers, allowing you to categorize files so they are easier to find and manage.",
+                answerOptions: [
+                    {text: "To make the computer run faster", isCorrect: false},
+                    {text: "To organize and group related files together", isCorrect: true},
+                    {text: "To delete old files automatically", isCorrect: false},
+                    {text: "To hide files from the operating system", isCorrect: false}
+                ]
+            },
+            {
+                question: "Which action is part of safe file handling practices?",
+                correctText: "Regularly backing up important files to an external drive or cloud",
+                rationale: "Backing up ensures that if your computer fails or a file is accidentally deleted, you still have a copy.",
+                answerOptions: [
+                    {text: "Opening email attachments from unknown senders", isCorrect: false},
+                    {text: "Deleting system files to save space", isCorrect: false},
+                    {text: "Regularly backing up important files to an external drive or cloud", isCorrect: true},
+                    {text: "Sharing your passwords with friends", isCorrect: false}
+                ]
+            },
+            {
+                question: "What does a file extension (like .jpg or .docx) tell the computer?",
+                correctText: "The type of file and which program should open it",
+                rationale: "The extension identifies the file format, allowing the operating system to associate it with the correct software.",
+                answerOptions: [
+                    {text: "The price of the file", isCorrect: false},
+                    {text: "The type of file and which program should open it", isCorrect: true},
+                    {text: "How many times the file was opened", isCorrect: false},
+                    {text: "The name of the person who created it", isCorrect: false}
+                ]
+            },
+            {
+                question: "When organizing files, what is a 'Subfolder'?",
+                correctText: "A folder located inside another folder",
+                rationale: "Subfolders allow for a hierarchical structure, such as a 'School' folder containing subfolders for 'Math' and 'Science'.",
+                answerOptions: [
+                    {text: "A deleted folder", isCorrect: false},
+                    {text: "A folder located inside another folder", isCorrect: true},
+                    {text: "A folder that cannot hold files", isCorrect: false},
+                    {text: "A shortcut to the desktop", isCorrect: false}
+                ]
+            },
+            {
+                question: "Why should you avoid using special characters like / \ : * ? < > | in file names?",
+                correctText: "They are reserved for system functions and may cause errors",
+                rationale: "Operating systems use these characters for path separation and commands; using them in names can corrupt the file path.",
+                answerOptions: [
+                    {text: "They make the file size too large", isCorrect: false},
+                    {text: "They are reserved for system functions and may cause errors", isCorrect: true},
+                    {text: "They make the text look ugly", isCorrect: false},
+                    {text: "They automatically encrypt the file", isCorrect: false}
+                ]
+            },
+            {
+                question: "Which of the following is the best way to move a file from one folder to another?",
+                correctText: "Cut and Paste",
+                rationale: "Cutting removes the file from the original location and pasting places it in the new one, effectively moving it.",
+                answerOptions: [
+                    {text: "Copy and Paste", isCorrect: false},
+                    {text: "Delete and Redo", isCorrect: false},
+                    {text: "Rename and Save", isCorrect: false},
+                    {text: "Cut and Paste", isCorrect: true}
+                ]
+            },
+            {
+                question: "What is the benefit of 'CamelCase' or 'Underscores' in file naming (e.g., MyProject or My_Project)?",
+                correctText: "It makes names readable without using spaces that some systems dislike",
+                rationale: "Some older systems or web servers have trouble with spaces in file names; these conventions provide readability safely.",
+                answerOptions: [
+                    {text: "It makes names readable without using spaces that some systems dislike", isCorrect: true},
+                    {text: "It makes the file open faster", isCorrect: false},
+                    {text: "It protects the file from viruses", isCorrect: false},
+                    {text: "It is required by all computers", isCorrect: false}
+                ]
+            },
+            {
+                question: "Where do deleted files usually go before they are permanently erased?",
+                correctText: "Recycle Bin or Trash",
+                rationale: "The Recycle Bin acts as a temporary holding area that allows you to restore files if they were deleted by mistake.",
+                answerOptions: [
+                    {text: "The Hard Drive", isCorrect: false},
+                    {text: "Recycle Bin or Trash", isCorrect: true},
+                    {text: "The Cloud", isCorrect: false},
+                    {text: "The Desktop", isCorrect: false}
+                ]
+            },
+            {
+                question: "To keep a computer organized, how often should you perform 'File Maintenance'?",
+                correctText: "Regularly (e.g., weekly or monthly)",
+                rationale: "Consistent maintenance prevents the build-up of 'digital clutter' and ensures you can always find your work quickly.",
+                answerOptions: [
+                    {text: "Only when the computer breaks", isCorrect: false},
+                    {text: "Never", isCorrect: false},
+                    {text: "Regularly (e.g., weekly or monthly)", isCorrect: true},
+                    {text: "Every 5 years", isCorrect: false}
+                ]
+            }
+        ];
+
+        let cur = 0, score = 0, history = [], t = 0, tInt, attempts = 0;
+        const iN = document.getElementById('sName'), iI = document.getElementById('sId'), sB = document.getElementById('startB');
+        
+        const validate = () => { 
+            sB.disabled = !(iN.value.trim().length > 0); 
+            sB.style.opacity = sB.disabled ? '0.3' : '1'; 
+        };
+        iN.oninput = validate; 
+
+        function start() {
+            attempts++;
+            document.getElementById('reg-box').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+            startTimer();
+            show();
+        }
+
+        function startTimer() {
+            t = 0;
+            clearInterval(tInt);
+            tInt = setInterval(() => { t++; let m=Math.floor(t/60).toString().padStart(2,'0'), s=(t%60).toString().padStart(2,'0'); document.getElementById('timer').innerText = `${m}:${s}`; }, 1000);
+        }
+
+        function show() {
+            const q = data[cur];
+            document.getElementById('nextB').disabled = true;
+            document.getElementById('prog').innerText = `Question ${cur+1} of ${data.length}`;
+            document.getElementById('qText').innerText = q.question;
+            const oD = document.getElementById('opts'); oD.innerHTML = '';
+            
+            const shuffled = [...q.answerOptions].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(o => {
+                const b = document.createElement('button');
+                b.className = "w-full text-left p-5 border-2 border-slate-100 rounded-3xl font-bold text-slate-700 transition hover:border-cyan-300";
+                b.innerText = o.text;
+                b.onclick = () => { 
+                    Array.from(oD.children).forEach(c => c.classList.remove('selected')); 
+                    b.classList.add('selected'); 
+                    b.dataset.c = o.isCorrect; 
+                    b.dataset.t = o.text; 
+                    document.getElementById('nextB').disabled = false; 
+                };
+                oD.appendChild(b);
+            });
+        }
+
+        document.getElementById('nextB').onclick = () => {
+            const sel = document.querySelector('.selected');
+            const isC = sel.dataset.c === "true";
+            if(isC) score++;
+            history.push({ q: data[cur].question, u: sel.dataset.t, c: data[cur].correctText, r: data[cur].rationale, isC });
+            cur++;
+            if(cur < data.length) show(); else finish();
+        };
+
+        function finish() {
+            clearInterval(tInt);
+            document.getElementById('quiz-box').classList.add('hidden');
+            document.getElementById('res-box').classList.remove('hidden');
+            const p = Math.round((score/data.length)*100);
+            document.getElementById('pct').innerText = p;
+            document.getElementById('raw').innerText = `${score} / ${data.length}`;
+            document.getElementById('rn').innerText = iN.value;
+            document.getElementById('ri').innerText = iI.value || "Not Provided";
+            document.getElementById('ra').innerText = attempts;
+            document.getElementById('rt').innerText = document.getElementById('timer').innerText;
+            const g = document.getElementById('grade');
+            g.innerText = p >= 50 ? "RESULT: PASSED" : "RESULT: FAILED - Retake Quiz";
+            g.className = `mt-6 inline-block px-8 py-2 rounded-full font-black text-sm uppercase tracking-widest ${p>=50?'bg-green-100 text-green-700':'bg-red-100 text-red-700'}`;
+            
+            const list = document.getElementById('revList'); list.innerHTML = '';
+            history.forEach((h, i) => {
+                const d = document.createElement('div');
+                d.className = `p-6 rounded-[30px] border-l-[10px] mb-4 ${h.isC ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+                d.innerHTML = `
+                    <p class="font-black text-slate-800">${i+1}. ${h.q}</p>
+                    <p class="text-xs mt-3"><b>Choice:</b> ${h.u} ${h.isC?'✅':'❌'}</p>
+                    ${!h.isC ? `<p class="text-xs text-green-700"><b>Correct:</b> ${h.c}</p>` : ''}
+                    <div class="mt-4 p-4 bg-white/60 rounded-2xl text-[10px] text-slate-600 border border-slate-100 italic">
+                        <b class="text-cyan-600 uppercase tracking-widest block mb-1">Mr. Katongo's Rationale:</b>${h.r}
+                    </div>`;
+                list.appendChild(d);
+            });
+        }
+
+        function restart() {
+            cur = 0; score = 0; history = []; t = 0;
+            document.getElementById('timer').innerText = "00:00";
+            document.getElementById('res-box').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+            startTimer();
+            show();
+        }
+    </script>
+</body>
+</html>
